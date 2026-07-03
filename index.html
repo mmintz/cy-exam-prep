@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Good Luck Ioanna — Marios test</title>
+<style>
+  :root{ --gold:#d4b380; --gold2:#b8924a; --bg:#0c0e14; --card:#151a26; --line:rgba(212,179,128,.18); --ok:#39d98a; --no:#ff6b6b; }
+  *{ box-sizing:border-box; margin:0; padding:0 }
+  body{ background:radial-gradient(120% 80% at 50% 0%,#1a1f2e 0%,#0c0e14 60%); color:#eef1f6;
+        font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; line-height:1.5; padding:0 0 60px }
+  .wrap{ max-width:760px; margin:0 auto; padding:0 16px }
+  header{ text-align:center; padding:34px 16px 20px }
+  header .luck{ font-size:30px; font-weight:800; color:var(--gold); letter-spacing:.3px }
+  header .sub{ font-size:15px; color:#aeb6c6; margin-top:8px }
+  header .by{ font-size:12.5px; color:#818a9c; margin-top:10px; text-transform:uppercase; letter-spacing:2px }
+  .note{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; font-size:13.5px; color:#c5ccda; margin:12px 0 16px }
+  .focus{ background:linear-gradient(180deg,rgba(212,179,128,.10),rgba(212,179,128,.03)); border:1px solid var(--gold); border-radius:14px; padding:16px 16px 14px; margin:0 0 24px }
+  .focus-h{ color:var(--gold); font-weight:800; font-size:15px; margin-bottom:12px; text-align:center }
+  .focus .tier{ font-size:13.5px; color:#dbe1ec; margin:9px 0; line-height:1.6 }
+  .focus .tier b{ color:#fff } .focus .tier b:first-child{ color:var(--gold) }
+  .focus .tier-note{ font-size:12.5px; color:#aeb6c6; margin-top:12px; padding-top:10px; border-top:1px solid var(--line); font-style:italic }
+  .hot{ background:linear-gradient(180deg,rgba(255,107,107,.15),rgba(255,107,107,.05)); border:1px solid rgba(255,107,107,.55); border-radius:12px; padding:14px 16px; margin-bottom:16px; color:#ffe2e2; font-weight:800; font-size:14.5px }
+  .hot ol{ margin:10px 0 0 18px; padding:0 }
+  .hot li{ font-weight:500; font-size:13.5px; color:#f4dede; margin:9px 0; line-height:1.55 }
+  .hot li b{ color:#fff }
+  .part{ font-size:13px; font-weight:800; color:var(--gold); text-transform:uppercase; letter-spacing:1.5px;
+         margin:26px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line) }
+  .part small{ display:block; font-weight:600; letter-spacing:.2px; text-transform:none; color:#8b93a5; font-size:12px; margin-top:4px }
+  .q{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 16px 10px; margin:0 0 14px }
+  .q .qt{ font-weight:600; font-size:15px; margin-bottom:12px }
+  .q .qt b{ color:var(--gold) }
+  label.opt{ display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid transparent;
+             border-radius:10px; cursor:pointer; font-size:14.5px; color:#dfe4ee; transition:background .12s,border-color .12s }
+  label.opt:hover{ background:rgba(255,255,255,.04) }
+  label.opt input{ accent-color:var(--gold); margin-top:3px; flex:none }
+  label.opt.correct{ background:rgba(57,217,138,.13); border-color:rgba(57,217,138,.5) }
+  label.opt.wrong{ background:rgba(255,107,107,.12); border-color:rgba(255,107,107,.5) }
+  textarea{ width:100%; background:#0e131e; border:1px solid var(--line); border-radius:10px; color:#eef1f6;
+            font-size:14px; padding:10px 12px; min-height:64px; font-family:inherit; resize:vertical }
+  .model{ display:none; margin-top:10px; font-size:13.5px; color:#bfe9cf; background:rgba(57,217,138,.08);
+          border:1px solid rgba(57,217,138,.3); border-radius:10px; padding:10px 12px }
+  .model.show{ display:block }
+  .model b{ color:var(--ok) }
+  .actions{ text-align:center; margin:26px 0 10px }
+  button{ background:linear-gradient(180deg,#e6c9a6,#c9a98a); color:#241a14; font-weight:800; font-size:16px;
+          border:none; padding:15px 40px; border-radius:30px; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,.35) }
+  button:active{ transform:translateY(1px) }
+  #result{ display:none; text-align:center; margin:22px auto; max-width:520px; background:var(--card);
+           border:1px solid var(--line); border-radius:16px; padding:22px }
+  #result.show{ display:block }
+  #result .score{ font-size:44px; font-weight:800; color:var(--gold) }
+  #result .verdict{ font-size:18px; font-weight:700; margin-top:6px }
+  #result .verdict.pass{ color:var(--ok) } #result .verdict.fail{ color:var(--no) }
+  #result .hint{ font-size:13.5px; color:#aeb6c6; margin-top:10px }
+  footer{ text-align:center; color:#6b7488; font-size:12px; margin-top:30px }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="luck">🍀 Good Luck Ioanna</div>
+    <div class="sub">Δοκιμαστική Γραπτή Εξέταση — Υγειονομικός Επιθεωρητής (Δήμος / ΕΟΑ)</div>
+    <div class="by">Marios test</div>
+  </header>
+
+  <div class="note">📋 <b>Οδηγίες:</b> Απάντησε σε όλες τις ερωτήσεις και πάτησε «Υπολόγισε το σκορ». Θα δεις τη βαθμολογία σου, τις σωστές απαντήσεις (πράσινο) και τα λάθη (κόκκινο). Βάση επιτυχίας: <b>50% συνολικά</b>. Δίνεται μεγαλύτερη βαρύτητα στο <b>Ειδικό Θέμα</b> — εκεί κρίνεται ο διαγωνισμός.</div>
+
+  <div class="focus">
+    <div class="hot">🔥 HOT — ΔΙΑΒΑΣΕ ΤΑ ΑΠΟΨΕ (η εξέταση είναι ΑΥΡΙΟ):
+      <ol>
+        <li><b>Νόμος περί Τροφίμων 54(Ι)/1996:</b> ποιος είναι ο «εξουσιοδοτημένος λειτουργός» + οι <b>εξουσίες (άρθρα 14–16)</b> — επιθεώρηση, δειγματοληψία, είσοδος, κατάσχεση, απαγορευτική ειδοποίηση.</li>
+        <li><b>HACCP — οι 7 αρχές</b> (μάθε τες απ' έξω) + τι είναι το CCP.</li>
+        <li><b>Καν. ΕΕ 852/2004</b> (υγιεινή/HACCP) & <b>178/2002</b> (ιχνηλασιμότητα, RASFF).</li>
+        <li><b>Εγγραφή επιχείρησης τροφίμων</b> στην Υγειονομική Υπηρεσία (έντυπο Τ-Φ-032) — ΟΧΙ «ΚΥΕ» (αυτό είναι Ελλάδα).</li>
+        <li><b>ΝΕΟΣ Νόμος Κολυμβητικών Δεξαμενών 137(Ι)/2025:</b> pH 7,20–8,00 · E. coli/Pseudomonas = μηδέν · Staph. aureus ≤100 · μηνιαίος έλεγχος. (Φρέσκος νόμος = πολύ πιθανός!)</li>
+        <li><b>Λοιμοκάθαρση ΚΕΦ. 260:</b> βάση για μεταδοτικά νοσήματα & τα διατάγματα COVID-19.</li>
+      </ol>
+    </div>
+    <div class="focus-h">📚 Πλήρης λίστα προτεραιότητας</div>
+    <div class="tier"><b>🔴 Υψηλή:</b> Νόμος 54(Ι)/1996 · HACCP · Καν. 852/2004 &amp; 178/2002 · εγγραφή επιχειρήσεων (Τ-Φ-032).</div>
+    <div class="tier"><b>🟠 Μεγάλη:</b> Ποιότητα Νερού 2022 · Νέος νόμος πισίνων 137(Ι)/2025 · Λοιμοκάθαρση ΚΕΦ. 260.</div>
+    <div class="tier"><b>🟡 Μεσαία:</b> Κάπνισμα 24(Ι)/2017 · Νερά Κολύμβησης 57(Ι)/2008 · υγιεινή υποστατικών, οχληρίες, καταπολέμηση τρωκτικών/εντόμων, απόβλητα · αλλεργιογόνα 1169/2011.</div>
+    <div class="tier"><b>📘 Γενικές Γνώσεις:</b> Σύνταγμα 1960 · Δόγμα της Ανάγκης · θεσμοί (Γεν. Εισαγγελέας/Ελεγκτής, Επίτροπος Διοικήσεως) · μεταρρύθμιση 2024 → 5 ΕΟΑ · ΕΕ (2004/2008).</div>
+    <div class="tier-note">💡 Το <b>Ειδικό Θέμα</b> κρίνει τον διαγωνισμό — δώσε εκεί το 70% του χρόνου σου (κυρίως 🔴 &amp; 🟠). Ελληνικά/Αγγλικά/Μαθηματικά = «πύλες» (θέλεις ≥40%).</div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="actions"><button onclick="grade()">Υπολόγισε το σκορ ✓</button></div>
+  <div id="result"></div>
+
+  <footer>Δοκιμαστικό — για εξάσκηση. Καλή επιτυχία! 💛</footer>
+</div>
+
+<script>
+const QUIZ = [
+ {part:"ΜΕΡΟΣ Α΄ — ΕΙΔΙΚΟ ΘΕΜΑ: Υγειονομική Νομοθεσία & Πρακτική", sub:"Η μεγαλύτερη βαρύτητα του διαγωνισμού"},
+ {id:"A1", q:"Ο βασικός νόμος για τον έλεγχο των τροφίμων στην Κύπρο είναι:", o:{α:"150(Ι)/2003",β:"54(Ι)/1996 — ο περί Τροφίμων (Έλεγχος και Πώληση) Νόμος",γ:"24(Ι)/2017",δ:"137(Ι)/2025"}, a:"β"},
+ {id:"A2", q:"Κατά τον Ν. 54(Ι)/1996, «εξουσιοδοτημένος λειτουργός» ΔΕΝ είναι:", o:{α:"Υγειονομικός Επιθεωρητής του Τμ. Ιατρικών Υπηρεσιών & Δημ. Υγείας",β:"δημοτικός υγειονομικός επιθεωρητής",γ:"λειτουργός διορισμένος από τον Υπουργό",δ:"οποιοσδήποτε αστυνομικός"}, a:"δ"},
+ {id:"A3", q:"Οι εξουσίες επιθεώρησης, δειγματοληψίας, εισόδου/έρευνας και κατάσχεσης ρυθμίζονται κυρίως στα άρθρα:", o:{α:"1–3",β:"14–16",γ:"25–27",δ:"40–42"}, a:"β"},
+ {id:"A4", q:"Το σύστημα HACCP στηρίζεται σε πόσες αρχές;", o:{α:"5",β:"6",γ:"7",δ:"10"}, a:"γ"},
+ {id:"A5", q:"Η 1η αρχή του HACCP είναι:", o:{α:"καθορισμός κρίσιμων ορίων",β:"ανάλυση κινδύνων (hazard analysis)",γ:"τήρηση αρχείων",δ:"επαλήθευση"}, a:"β"},
+ {id:"A6", q:"Ο Κανονισμός (ΕΚ) 852/2004 αφορά κατά κύριο λόγο:", o:{α:"την ιχνηλασιμότητα",β:"την υγιεινή των τροφίμων (γενικοί κανόνες)",γ:"τα τρόφιμα ζωικής προέλευσης",δ:"τους επίσημους ελέγχους"}, a:"β"},
+ {id:"A7", q:"Ο Κανονισμός (ΕΚ) 178/2002 καθιέρωσε, μεταξύ άλλων:", o:{α:"μόνο κανόνες σήμανσης",β:"τη γενική νομοθεσία τροφίμων, την ιχνηλασιμότητα και το RASFF",γ:"τα όρια φυτοφαρμάκων",δ:"τους κανόνες σφαγείων"}, a:"β"},
+ {id:"A8", q:"Βάσει του νέου Ν. 137(Ι)/2025 για τις δημόσιες κολυμβητικές δεξαμενές, το επιτρεπτό εύρος pH είναι:", o:{α:"6.0–6.8",β:"7.20–8.00",γ:"8.2–9.0",δ:"5.5–7.0"}, a:"β"},
+ {id:"A9", q:"Ο νέος μικροβιολογικός δείκτης που προστέθηκε (2025) για τις κολυμβητικές δεξαμενές είναι:", o:{α:"Salmonella",β:"Staphylococcus aureus (≤100 cfu/100 mL)",γ:"Listeria",δ:"Rotavirus"}, a:"β"},
+ {id:"A10", q:"Στο νερό κολυμβητικής δεξαμενής, η παρουσία E. coli και Pseudomonas aeruginosa:", o:{α:"επιτρέπεται έως 10 cfu",β:"επιτρέπεται εποχικά",γ:"απαγορεύεται (δεν πρέπει να ανιχνεύονται)",δ:"δεν ελέγχεται"}, a:"γ"},
+ {id:"A11", q:"Ο περί Ποιότητας Νερού Ανθρώπινης Κατανάλωσης Νόμος του 2022 μεταφέρει την Οδηγία ΕΕ:", o:{α:"178/2002",β:"852/2004",γ:"(ΕΕ) 2020/2184",δ:"2017/625"}, a:"γ"},
+ {id:"A12", q:"Ο περί Προστασίας της Υγείας (Έλεγχος του Καπνίσματος) Νόμος είναι ο:", o:{α:"75(Ι)/2002 (καταργήθηκε)",β:"24(Ι)/2017",γ:"54(Ι)/1996",δ:"3(Ι)/1999"}, a:"β"},
+ {id:"A13", q:"Σε επιθεώρηση εστιατορίου εντοπίζετε άμεσο & σοβαρό κίνδυνο για τη δημόσια υγεία. Το κατάλληλο μέτρο είναι:", o:{α:"προφορική σύσταση μόνο",β:"έκδοση απαγορευτικής ειδοποίησης / διακοπή λειτουργίας",γ:"αναμονή έως την επόμενη επίσκεψη",δ:"ενημέρωση μόνο του ιδιοκτήτη μετά 30 ημέρες"}, a:"β"},
+ {id:"A14", q:"Στην Κύπρο, βάσει του Καν. (ΕΚ) 852/2004, μια επιχείρηση τροφίμων πριν λειτουργήσει πρέπει να:", o:{α:"λειτουργεί χωρίς καμία δήλωση",β:"εγγράφεται/καταχωρείται στην Υγειονομική Υπηρεσία της επαρχίας (έντυπο Τ-Φ-032)",γ:"λαμβάνει «άδεια ΚΥΕ» όπως στην Ελλάδα",δ:"εγγράφεται μόνο στο Τμήμα Εργασίας"}, a:"β"},
+ {id:"A15", type:"text", q:"(Σύντομη απάντηση) Αναφέρετε τρεις (3) εξουσίες του εξουσιοδοτημένου λειτουργού κατά τον έλεγχο υποστατικού τροφίμων.", model:"Οποιεσδήποτε 3 από: (1) είσοδος & επιθεώρηση υποστατικού · (2) λήψη δειγμάτων για ανάλυση · (3) εξέταση αρχείων/εγγράφων · (4) κατάσχεση/δέσμευση ακατάλληλων τροφίμων · (5) έκδοση απαγορευτικής ειδοποίησης · (6) δίωξη/παραπομπή για ποινικό αδίκημα."},
+ {id:"A16", type:"text", q:"(Σύντομη απάντηση) Τι σημαίνει CCP (Κρίσιμο Σημείο Ελέγχου) στο HACCP; Δώστε ένα παράδειγμα σε κουζίνα εστιατορίου.", model:"CCP = στάδιο όπου εφαρμόζεται έλεγχος ουσιώδης για πρόληψη/εξάλειψη κινδύνου. Παράδειγμα: μαγείρεμα κοτόπουλου στους ≥75°C (θανάτωση σαλμονέλας) ή ψύξη/συντήρηση στους ≤5°C."},
+
+ {id:"A17", q:"Ο περί Λοιμοκαθάρσεως Νόμος (ΚΕΦ. 260) αποτελεί τη νομική βάση για:", o:{α:"τον έλεγχο τροφίμων",β:"τον έλεγχο μεταδοτικών νοσημάτων & τα σχετικά διατάγματα (π.χ. για την COVID-19)",γ:"τις κολυμβητικές δεξαμενές",δ:"τον έλεγχο του καπνίσματος"}, a:"β"},
+ {id:"A18", q:"Η υποχρεωτική ενημέρωση των καταναλωτών για τα αλλεργιογόνα στα τρόφιμα ρυθμίζεται από τον Καν. (ΕΕ):", o:{α:"178/2002",β:"1169/2011",γ:"852/2004",δ:"137/2025"}, a:"β"},
+
+ {part:"ΜΕΡΟΣ Β΄ — Γενικές Γνώσεις"},
+ {id:"B1", q:"Το Σύνταγμα της Κυπριακής Δημοκρατίας τέθηκε σε ισχύ το:", o:{α:"1955",β:"1960",γ:"1974",δ:"2004"}, a:"β"},
+ {id:"B2", q:"Το «Δόγμα της Ανάγκης» αφορά:", o:{α:"την ένταξη στην ΕΕ",β:"τη νομική βάση συνέχισης λειτουργίας του κράτους μετά την αποχώρηση των Τ/Κ (1964)",γ:"τη νομισματική πολιτική",δ:"το προσφυγικό"}, a:"β"},
+ {id:"B3", q:"Το πολίτευμα της Κύπρου είναι:", o:{α:"κοινοβουλευτική μοναρχία",β:"προεδρική δημοκρατία",γ:"ομοσπονδία",δ:"συνομοσπονδία"}, a:"β"},
+ {id:"B4", q:"Ο «Επίτροπος Διοικήσεως & Προστασίας Ανθρωπίνων Δικαιωμάτων» αντιστοιχεί στον:", o:{α:"Γενικό Εισαγγελέα",β:"Γενικό Ελεγκτή",γ:"Ombudsman (Διαμεσολαβητή)",δ:"Πρόεδρο της Βουλής"}, a:"γ"},
+ {id:"B5", q:"Με τη μεταρρύθμιση της τοπικής αυτοδιοίκησης (2024) δημιουργήθηκαν:", o:{α:"3 ΕΟΑ",β:"5 Επαρχιακοί Οργανισμοί Αυτοδιοίκησης (ΕΟΑ)",γ:"6 ΕΟΑ",δ:"10 ΕΟΑ"}, a:"β"},
+ {id:"B6", q:"Η Κύπρος εντάχθηκε στην ΕΕ και υιοθέτησε το ευρώ, αντίστοιχα, τα έτη:", o:{α:"2004 / 2008",β:"2004 / 2004",γ:"2008 / 2010",δ:"2000 / 2004"}, a:"α"},
+ {id:"B7", q:"Ο Γενικός Ελεγκτής της Δημοκρατίας είναι υπεύθυνος για:", o:{α:"τη δίωξη εγκλημάτων",β:"τον έλεγχο των δημόσιων δαπανών/λογαριασμών",γ:"τη νομοθεσία",δ:"την άμυνα"}, a:"β"},
+
+ {part:"ΜΕΡΟΣ Γ΄ — Μαθηματικά / Αριθμητική"},
+ {id:"C1", q:"Σε δείγμα 250 τροφίμων, το 12% κρίθηκε ακατάλληλο. Πόσα ήταν κατάλληλα;", o:{α:"30",β:"220",γ:"200",δ:"238"}, a:"β"},
+ {id:"C2", q:"Διάλυμα χλωρίου 5% αραιώνεται ώστε 200 mL να γίνουν διάλυμα 1%. Ποιος ο τελικός όγκος;", o:{α:"400 mL",β:"800 mL",γ:"1.000 mL",δ:"1.200 mL"}, a:"γ"},
+ {id:"C3", q:"Ένας επιθεωρητής ελέγχει 6 υποστατικά σε 2 ώρες. Πόσα σε 5 ώρες με τον ίδιο ρυθμό;", o:{α:"12",β:"15",γ:"18",δ:"10"}, a:"β"},
+ {id:"C4", q:"Συμπληρώστε τη σειρά: 3, 6, 11, 18, 27, __", o:{α:"34",β:"36",γ:"38",δ:"40"}, a:"γ"},
+
+ {part:"ΜΕΡΟΣ Δ΄ — Νέα Ελληνικά"},
+ {id:"D1", q:"Ποια πρόταση είναι ορθή;", o:{α:"Οι επιθεωρήσεις που έγιναν ήταν επαρκείς.",β:"Οι επιθεωρήσεις που έγιναν ήταν επαρκή.",γ:"Οι επιθεωρήσεις που έκαναν ήταν επαρκείς.",δ:"Οι επιθεωρήσεις που έγινε ήταν επαρκείς."}, a:"α"},
+ {id:"D2", q:"Το αντώνυμο της λέξης «υγιεινός» είναι:", o:{α:"καθαρός",β:"ανθυγιεινός",γ:"υγιής",δ:"υγειονομικός"}, a:"β"},
+ {id:"D3", q:"«Επιβάλλω κύρωση» σημαίνει:", o:{α:"δίνω άδεια",β:"επιβάλλω ποινή/πρόστιμο",γ:"κάνω σύσταση",δ:"αναβάλλω έλεγχο"}, a:"β"},
+
+ {part:"ΜΕΡΟΣ Ε΄ — Αγγλικά (English)"},
+ {id:"E1", q:"Choose the correct word: “The inspector issued a prohibition ____ against the restaurant.”", o:{α:"note",β:"notice",γ:"noticed",δ:"noticing"}, a:"β"},
+ {id:"E2", q:"“HACCP stands for Hazard Analysis and ____ Control Points.”", o:{α:"Cross",β:"Critical",γ:"Central",δ:"Chemical"}, a:"β"},
+ {id:"E3", q:"Opposite of “hygienic”:", o:{α:"clean",β:"sterile",γ:"unsanitary",δ:"healthy"}, a:"γ"},
+
+ {part:"ΜΕΡΟΣ ΣΤ΄ — Ερωτήσεις Ανάπτυξης (γραπτή απάντηση)", sub:"Γράψε την απάντησή σου· πάτησε το κουμπί για να δεις την ενδεικτική λύση"},
+ {id:"ΑΝ1", type:"text", q:"Αναφέρετε τις 7 αρχές του συστήματος HACCP.", model:"1) Ανάλυση κινδύνων · 2) Προσδιορισμός Κρίσιμων Σημείων Ελέγχου (CCP) · 3) Καθορισμός κρίσιμων ορίων · 4) Παρακολούθηση των CCP · 5) Διορθωτικές ενέργειες · 6) Επαλήθευση · 7) Τεκμηρίωση &amp; τήρηση αρχείων."},
+ {id:"ΑΝ2", type:"text", q:"Περιγράψτε τέσσερις (4) εξουσίες του εξουσιοδοτημένου λειτουργού βάσει του Νόμου 54(Ι)/1996.", model:"π.χ.: (1) είσοδος &amp; επιθεώρηση υποστατικού · (2) λήψη δειγμάτων για ανάλυση · (3) εξέταση αρχείων/εγγράφων · (4) κατάσχεση/δέσμευση ακατάλληλων τροφίμων · (5) έκδοση απαγορευτικής ειδοποίησης · (6) δίωξη για ποινικό αδίκημα."},
+ {id:"ΑΝ3", type:"text", q:"Ποιες ενέργειες κάνει ο υγειονομικός επιθεωρητής όταν εντοπίσει ακατάλληλα/επικίνδυνα τρόφιμα σε κατάστημα;", model:"Δέσμευση/κατάσχεση των τροφίμων · λήψη δείγματος · έκδοση απαγορευτικής ειδοποίησης / διακοπή διάθεσης · έκθεση &amp; ενημέρωση της αρμόδιας αρχής · ανάκληση/απόσυρση αν χρειάζεται · δίωξη ή εξώδικο πρόστιμο."},
+ {id:"ΑΝ4", type:"text", q:"Ποιες οι βασικές παράμετροι ελέγχου του νερού σε δημόσια κολυμβητική δεξαμενή (Ν. 137(Ι)/2025);", model:"pH 7,20–8,00 · αλκαλικότητα 80–120 mg/L · υπολειμματικό χλώριο εντός ορίων · E. coli &amp; Pseudomonas aeruginosa: να ΜΗΝ ανιχνεύονται · Staphylococcus aureus ≤100 cfu/100 mL · μικροβιολογικός έλεγχος τουλάχιστον μηνιαία."},
+ {id:"ΑΝ5", type:"text", q:"Τι είναι η ιχνηλασιμότητα (traceability) των τροφίμων και σε ποιον Καν. ΕΕ βασίζεται;", model:"Η δυνατότητα παρακολούθησης ενός τροφίμου σε όλα τα στάδια (παραγωγή–μεταποίηση–διανομή). Βασίζεται στον Καν. (ΕΚ) 178/2002 — αρχή «ένα βήμα πίσω, ένα βήμα μπροστά»· απαραίτητη για ανακλήσεις &amp; το σύστημα RASFF."}
+];
+
+let TOTAL=0;
+const box=document.getElementById('quiz');
+QUIZ.forEach(item=>{
+  if(item.part){ const d=document.createElement('div'); d.className='part';
+    d.innerHTML=item.part+(item.sub?`<small>${item.sub}</small>`:''); box.appendChild(d); return; }
+  const d=document.createElement('div'); d.className='q'; d.id='q_'+item.id;
+  let h=`<div class="qt"><b>${item.id}.</b> ${item.q}</div>`;
+  if(item.type==='text'){ h+=`<textarea id="t_${item.id}" placeholder="Γράψε την απάντησή σου..."></textarea><div class="model" id="m_${item.id}"><b>Ενδεικτική απάντηση:</b> ${item.model}</div>`; }
+  else{ TOTAL++; for(const k in item.o){ h+=`<label class="opt" id="o_${item.id}_${k}"><input type="radio" name="${item.id}" value="${k}"><span><b>${k})</b> ${item.o[k]}</span></label>`; } }
+  d.innerHTML=h; box.appendChild(d);
+});
+
+function grade(){
+  let score=0;
+  QUIZ.forEach(item=>{
+    if(item.part) return;
+    if(item.type==='text'){ document.getElementById('m_'+item.id).classList.add('show'); return; }
+    const sel=document.querySelector(`input[name="${item.id}"]:checked`);
+    for(const k in item.o){ document.getElementById(`o_${item.id}_${k}`).classList.remove('correct','wrong'); }
+    document.getElementById(`o_${item.id}_${item.a}`).classList.add('correct');
+    if(sel){ if(sel.value===item.a) score++; else document.getElementById(`o_${item.id}_${sel.value}`).classList.add('wrong'); }
+  });
+  const pct=Math.round(score/TOTAL*100);
+  const pass=pct>=50;
+  const r=document.getElementById('result');
+  r.innerHTML=`<div class="score">${score}/${TOTAL}</div><div class="verdict ${pass?'pass':'fail'}">${pct}% — ${pass?'ΕΠΙΤΥΧΙΑ ✓':'Χρειάζεται λίγη ακόμα μελέτη'}</div><div class="hint">Οι σωστές απαντήσεις είναι σε πράσινο, τα λάθη σε κόκκινο. Οι σύντομες απαντήσεις έχουν ενδεικτική λύση. Καλή επιτυχία Ιωάννα! 💛</div>`;
+  r.classList.add('show');
+  r.scrollIntoView({behavior:'smooth',block:'center'});
+}
+</script>
+</body>
+</html>
